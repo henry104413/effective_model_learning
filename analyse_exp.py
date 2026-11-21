@@ -43,13 +43,13 @@ colours = colorcet.glasbey_dark[:15]
 inset_figsize=(1.5,1)
 
 
-
+testmode = False
 
 # assuming same D for each og_file and same number of Rs for each combination
 og_sources = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025", "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
-og_sources = ["Wit-Fig4-6-0_025"]
+if testmode: og_sources = ["Wit-Fig4-6-0_025"]
 Ds = [1,2,3]
-Ds = [2]
+if testmode: Ds = [2]
 og_sources_Ds = [(og_source, D) for og_source in og_sources for D in Ds]
 human_labels = {"Wit-Fig4-5-0_1": '5\n0.1',
                 "Wit-Fig4-6-0_025": '6\n0.025',
@@ -63,7 +63,7 @@ ks = [4,4,5,
      4,4,4,
      4,5,5,
      ]
-ks = [4 for x in og_sources_Ds]
+if testmode: ks = [4 for x in og_sources_Ds]
 # chosen ks CORRESPONDING TO each combination in order: first og_source with all its Ds etc.
 # !!! this currently has to be populated manually (user choice of k)
 
@@ -625,10 +625,10 @@ if True:
                     plt.plot(ts, means, '-', linewidth = curveLW, alpha = 0.75, label = human_labels[og_source],
                              color=colours_datasets[og_source])
                     plt.fill_between(ts, means-stds, means+stds,
-                                     alpha=0.2, facecolor=colours[i], edgecolor = 'none')
+                                     alpha=0.2, facecolor=colours_datasets[og_source], edgecolor = 'none')
                     plt.plot(ts, target, linestyle = '',
                              linewidth = 0, # this would connect the points - not wanted
-                             marker = '.' , mfc = 'none', mec = colours[i], mew = ebarLW, markersize = 4.0, 
+                             marker = '.' , mfc = 'none', mec = colours_datasets[og_source], mew = ebarLW, markersize = 4.0, 
                              alpha = 1,
                              #label = 'target'
                              )

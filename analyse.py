@@ -58,7 +58,7 @@ if False: Rs_tag = ''.join([x + ',' for x in map(str, Rs)])[:-1] # lists all Rs 
 if len(Rs)>1: Rs_tag = str(Rs[0]) + 'thru' + str(Rs[-1]) 
 else: Rs_tag = str(Rs[0])
 clustering_name = 'e500'
-chosen_k = 6 #
+chosen_k = 4 #
 correlation_hierarchical_clustering_thresholds = [0.7, 0.5]
 target_data_pickle_file = (
     'simulated-std' + str(noise_stdev).replace('.', 'p')
