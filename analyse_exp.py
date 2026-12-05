@@ -600,11 +600,19 @@ errorbarformatting = {}
 
 plotting_Ds = Ds
 
-human_labels = {"Wit-Fig4-5-0_1": '5   0.1',
-                "Wit-Fig4-6-0_025": '6   0.025',
-                "Wit-Fig4-6-0_1": '6   0.1',
-                "Wit-Fig4-6-0_2": '6   0.2',
-                "Wit-Fig4-7-0_1": '7   0.1'}
+human_labels = {"Wit-Fig4-5-0_1": '5 ; 0.1',
+                "Wit-Fig4-6-0_025": '6 ; 0.025',
+                "Wit-Fig4-6-0_1": '6 ; 0.1',
+                "Wit-Fig4-6-0_2": '6 ; 0.2',
+                "Wit-Fig4-7-0_1": '7 ; 0.1',
+                "descriptor": '\n' + r'$rest.$' + '; ' + r'$damp.$' + ' (MHz)'}
+simple_labels = {"Wit-Fig4-5-0_1": '',
+                "Wit-Fig4-6-0_025": '',
+                "Wit-Fig4-6-0_1": '',
+                "Wit-Fig4-6-0_2": '',
+                "Wit-Fig4-7-0_1": '',
+                "descriptor": ''}
+legend_labels = human_labels
 
 colours_datasets = {x: colours[i] for i, x in enumerate(human_labels)}
 
@@ -622,7 +630,7 @@ if True:
                 if D == plotting_D:
                     cumul_dynamics_set = cumul_dynamics_sets[i]
                     ts, means, stds, target = cumul_dynamics_set[op]
-                    plt.plot(ts, means, '-', linewidth = curveLW, alpha = 0.75, label = human_labels[og_source],
+                    plt.plot(ts, means, '-', linewidth = curveLW, alpha = 0.75, label = legend_labels[og_source],
                              color=colours_datasets[og_source])
                     plt.fill_between(ts, means-stds, means+stds,
                                      alpha=0.2, facecolor=colours_datasets[og_source], edgecolor = 'none')
@@ -632,7 +640,7 @@ if True:
                              alpha = 1,
                              #label = 'target'
                              )
-            leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + '\n' + r'$rest.$' + '   ' + r'$damp.$' + ' (MHz)',
+            leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + legend_labels['descriptor'],
                        loc = 'upper right')
             title = leg.get_title()
             title.set_ha("center")
@@ -640,3 +648,16 @@ if True:
             plt.savefig(filename + '_' + str(op) + '_D' + str(plotting_D)
                         + '.svg', dpi = 1000, bbox_inches='tight')
         
+
+#%% human labels
+plt.figure(figsize=single_col_figsize)
+for og_source in og_sources:
+    plt.plot([0,0.5,1],[1,0,0],
+             alpha = 0.75, linewidth = 0.75,
+             color=colours_datasets[og_source], label = human_labels[og_source])
+leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + human_labels['descriptor'],
+           loc = 'upper right')
+title = leg.get_title()
+title.set_ha("center")
+title.set_multialignment("center")
+plt.savefig('exp_datasets_legend_only.svg', dpi = 1000, bbox_inches='tight')

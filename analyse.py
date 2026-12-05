@@ -226,7 +226,7 @@ if not True:
 # find correlations, dendrograms, and clustered parameters in selected cluster combinations
 # for now: do doing 1) all and 2) most popular cluster
 
-if True:
+if not True:
     cmap = 'RdBu' # 'RdBu' or 'PiYG' are good
     
     # list of lists, each inner list for combinations of cluster to analyse together: 
@@ -353,97 +353,97 @@ if True:
 # then can do mean, std over columns
 # plot this vs target
 
-# section settings:
-cluster_choices = list(range(chosen_k)) # note: now taken from above section, enable if required separately
-samples = 1000
-
-# target data:
-# note: datasets and observable labels must be encapsulated into lists
-with open(target_data_pickle_file,
-          'rb') as filestream:
-    simulated_data = pickle.load(filestream)    
-ts, sx, sy, sz = [simulated_data[x] for x in ['ts', 'sx', 'sy', 'sz']]
-measurement_datasets = [sx, sy, sz]
-measurement_observables = ['sigmax', 'sigmay', 'sigmaz']
-evaluation_observables = ['sigmax', 'sigmay']
-
-# cumulative evaluated arrays combining all chosen clusters,
-# also means and stds now as dictionaries storing this for each chosen cluster for overlaying:
-cumul_evaluated_arrays = {}
-means = {}
-stds = {}
-
-
-# turn each parameters vector into model and evaluate and save observables:
-samples_per_cluster = []
-for j, chosen_cluster in enumerate(cluster_choices):
-    model_set = models_by_clusters[chosen_cluster]
-    vectors = random.sample(model_set, samples_this_cluster := min(samples, len(model_set)))
-    samples_per_cluster.append(samples_this_cluster)
-    evaluation_ts = ts
-    evaluated_datasets = {obs: [] for obs in evaluation_observables} 
-    model = learning_model.LearningModel()
-    for vector in vectors:
-        model.configure_to_params_vector((vector, labels, labels_latex),
-                                         D = D,  
-                                         qubit_initial_state = ops['plus'],
-                                         defect_initial_state = ops['mm'])
-        temp = model.calculate_dynamics(evaluation_ts, evaluation_observables)
-        for i in range(len(evaluation_observables)):
-            evaluated_datasets[evaluation_observables[i]].append(temp[i])
-        
-    # stack sample models evaluated data:
-    # entry for each observable is array, each row for one model,
-    # each column for one evaluation time, to find mean and std along columns     
-    evaluated_arrays = {obs: np.stack(evaluated_datasets[obs])
-                        for obs in evaluation_observables}
+if False:
+    # section settings:
+    cluster_choices = list(range(chosen_k)) # note: now taken from above section, enable if required separately
+    samples = 1000
     
-    means[chosen_cluster] = {obs: evaluated_arrays[obs].mean(axis=0)
-             for obs in evaluation_observables}
+    # target data:
+    # note: datasets and observable labels must be encapsulated into lists
+    with open(target_data_pickle_file,
+              'rb') as filestream:
+        simulated_data = pickle.load(filestream)    
+    ts, sx, sy, sz = [simulated_data[x] for x in ['ts', 'sx', 'sy', 'sz']]
+    measurement_datasets = [sx, sy, sz]
+    measurement_observables = ['sigmax', 'sigmay', 'sigmaz']
+    evaluation_observables = ['sigmax', 'sigmay']
     
-    stds[chosen_cluster] = {obs: evaluated_arrays[obs].std(axis=0)
-             for obs in evaluation_observables}
+    # cumulative evaluated arrays combining all chosen clusters,
+    # also means and stds now as dictionaries storing this for each chosen cluster for overlaying:
+    cumul_evaluated_arrays = {}
+    means = {}
+    stds = {}
     
-    if not True: # individual plots for each cluster
-        for i, op in enumerate(evaluation_observables):
-            plt.figure(figsize=single_col_figsize)
-            plt.xlabel(r't ($\mu s$)')
-            plt.ylabel(ops_longlabels[op])
-            plt.ylim([-1, 1])
-            plt.plot(evaluation_ts, means[chosen_cluster][op], 'r-', linewidth = 0.7, alpha = 0.7)
-            plt.fill_between(evaluation_ts, means[chosen_cluster][op]-stds[chosen_cluster][op], means[chosen_cluster][op]+stds[chosen_cluster][op],
-                             alpha=0.3, color='tomato', label = 'cluster ' + str(chosen_cluster))
-            plt.errorbar(ts, measurement_datasets[i], yerr = noise_stdev,
-                         fmt = 'b.', ecolor = 'b', markersize = 1, label = 'target', alpha = 1, linewidth = 0.5)
-            plt.legend()
-            plt.savefig(output_name + '_C' + str(chosen_cluster)
-                        + '_samp' + str(min(samples, len(model_set)))
-                        + '_' + op + '_solo.svg', dpi = 1000, bbox_inches='tight')
-         
-        
-    # also add to cumulative array:
-    for obs in evaluation_observables:
-        if j == 0: # ie. first iteration
-            cumul_evaluated_arrays[obs] = evaluated_arrays[obs]
-        elif j > 0:
-            cumul_evaluated_arrays[obs] = np.concatenate((cumul_evaluated_arrays[obs], evaluated_arrays[obs]), axis = 0)
+    # turn each parameters vector into model and evaluate and save observables:
+    samples_per_cluster = []
+    for j, chosen_cluster in enumerate(cluster_choices):
+        model_set = models_by_clusters[chosen_cluster]
+        vectors = random.sample(model_set, samples_this_cluster := min(samples, len(model_set)))
+        samples_per_cluster.append(samples_this_cluster)
+        evaluation_ts = ts
+        evaluated_datasets = {obs: [] for obs in evaluation_observables} 
+        model = learning_model.LearningModel()
+        for vector in vectors:
+            model.configure_to_params_vector((vector, labels, labels_latex),
+                                              D = D,  
+                                              qubit_initial_state = ops['plus'],
+                                              defect_initial_state = ops['mm'])
+            temp = model.calculate_dynamics(evaluation_ts, evaluation_observables)
+            for i in range(len(evaluation_observables)):
+                evaluated_datasets[evaluation_observables[i]].append(temp[i])
             
-# calculate cumulative dynamics (samples from all clusters, weighted by cluster popularity)
-key = tuple(range(chosen_k)) # all clusterrs together
-
-weights = [clusters_popularity[j] for j in range(chosen_k) for i in range(samples_per_cluster[j])]
-# means[key] = {obs: cumul_evaluated_arrays[obs].mean(axis=0)
-#          for obs in evaluation_observables}
-means[key] = {obs: np.average(cumul_evaluated_arrays[obs], axis=0, weights=weights)
-          for obs in evaluation_observables}
-# stds[key] = {obs: cumul_evaluated_arrays[obs].std(axis=0)
-#          for obs in evaluation_observables}
-stds[key] = {obs: np.sqrt(np.average((cumul_evaluated_arrays[obs] - means[key][obs])**2, axis=0, weights=weights))
-          for obs in evaluation_observables}
+        # stack sample models evaluated data:
+        # entry for each observable is array, each row for one model,
+        # each column for one evaluation time, to find mean and std along columns     
+        evaluated_arrays = {obs: np.stack(evaluated_datasets[obs])
+                            for obs in evaluation_observables}
+        
+        means[chosen_cluster] = {obs: evaluated_arrays[obs].mean(axis=0)
+                  for obs in evaluation_observables}
+        
+        stds[chosen_cluster] = {obs: evaluated_arrays[obs].std(axis=0)
+                  for obs in evaluation_observables}
+        
+        if not True: # individual plots for each cluster
+            for i, op in enumerate(evaluation_observables):
+                plt.figure(figsize=single_col_figsize)
+                plt.xlabel(r't ($\mu s$)')
+                plt.ylabel(ops_longlabels[op])
+                plt.ylim([-1, 1])
+                plt.plot(evaluation_ts, means[chosen_cluster][op], 'r-', linewidth = 0.7, alpha = 0.7)
+                plt.fill_between(evaluation_ts, means[chosen_cluster][op]-stds[chosen_cluster][op], means[chosen_cluster][op]+stds[chosen_cluster][op],
+                                  alpha=0.3, color='tomato', label = 'cluster ' + str(chosen_cluster))
+                plt.errorbar(ts, measurement_datasets[i], yerr = noise_stdev,
+                              fmt = 'b.', ecolor = 'b', markersize = 1, label = 'target', alpha = 1, linewidth = 0.5)
+                plt.legend()
+                plt.savefig(output_name + '_C' + str(chosen_cluster)
+                            + '_samp' + str(min(samples, len(model_set)))
+                            + '_' + op + '_solo.svg', dpi = 1000, bbox_inches='tight')
+             
+            
+        # also add to cumulative array:
+        for obs in evaluation_observables:
+            if j == 0: # ie. first iteration
+                cumul_evaluated_arrays[obs] = evaluated_arrays[obs]
+            elif j > 0:
+                cumul_evaluated_arrays[obs] = np.concatenate((cumul_evaluated_arrays[obs], evaluated_arrays[obs]), axis = 0)
+                
+    # calculate cumulative dynamics (samples from all clusters, weighted by cluster popularity)
+    key = tuple(range(chosen_k)) # all clusterrs together
+    
+    weights = [clusters_popularity[j] for j in range(chosen_k) for i in range(samples_per_cluster[j])]
+    # means[key] = {obs: cumul_evaluated_arrays[obs].mean(axis=0)
+    #          for obs in evaluation_observables}
+    means[key] = {obs: np.average(cumul_evaluated_arrays[obs], axis=0, weights=weights)
+              for obs in evaluation_observables}
+    # stds[key] = {obs: cumul_evaluated_arrays[obs].std(axis=0)
+    #          for obs in evaluation_observables}
+    stds[key] = {obs: np.sqrt(np.average((cumul_evaluated_arrays[obs] - means[key][obs])**2, axis=0, weights=weights))
+              for obs in evaluation_observables}
     
 #%%    
 # plot dynamics sweep of all chosen clusters combined, and all chosen clusters separate dynamics overlay 
-if True:
+if not True:
     # !!! CAREFUL!! this has not yet been updated with weights for just specific clusters selection
     
     cluster_choices = key
@@ -568,11 +568,26 @@ if False:
 
 #%%
 # 2D histogram of ad-hoc chosen parameters (marginals now)
-
-if False:
-    points_array = np.stack(points) # columns for each parameter so that this[:, j] are j-th parameter values
+from matplotlib.colors import LogNorm
+from matplotlib.ticker import LogLocator
+if True:
     
-    i, j = 2, 3
+    
+    # points_here = points # all models
+    
+    # specific clusters
+    take_clusters = [0]
+    
+    points_here = []
+    descriptor = ''
+    for c in take_clusters:
+        points_here.extend(models_by_clusters[c])
+        descriptor += str(c) + ','
+    if descriptor: descriptor = descriptor[:-1]
+    
+    points_array = np.stack(points_here) # columns for each parameter so that this[:, j] are j-th parameter values
+    
+    i, j = 9,10 # 3,4  and 9,10
     vals_first = points_array[:, i]
     param_label_first = labels_latex[i]
     filename_label_first = labels[i]
@@ -583,7 +598,17 @@ if False:
         vals_first = vals_first[vals_first != 0]
         vals_second = vals_second[vals_second != 0]
     plt.figure(figsize=single_col_figsize)
-    cs, xs, ys, _ = plt.hist2d(vals_first, vals_second, bins=100, density = False, cmin=1, cmax=1000)
+    cs, xs, ys, _ = plt.hist2d(vals_first, vals_second, bins=50, density = False, cmin=1, cmax=100000,
+                               norm=LogNorm())
+    
+    #plt.colorbar(label='count (log)')
+    cax = plt.gca().inset_axes([0.90, 0.10, 0.02, 0.3])
+    cbar = plt.colorbar(cax=cax)
+    cbar.locator = LogLocator(base=10, numticks=3)
+    cbar.ax.yaxis.set_ticks_position('left')
+    cbar.ax.tick_params(colors='black', labelsize=fontsize)
+    cbar.outline.set_edgecolor('black')
+    cbar.set_label('counts', color='black', fontsize=fontsize)
     # temp = plt.hist2d(vals_first, vals_second, bins=50, density = False, cmap = 'Purples',
     #                    cmin = 1, cmax = max(temp[0][0])/100)
     
@@ -595,8 +620,8 @@ if False:
     filename_label = filename_label_first + '-' + filename_label_second
     
     plt.savefig(output_name
-                + '_samp' + str(min(samples, len(model_set)))
-                + '_hist' + filename_label + '_adhoc.svg', dpi = 1000, bbox_inches='tight')
+                #+ '_samp' + str(min(samples, len(model_set)))
+                + '_hist' + filename_label + '_Cs' + descriptor + '_adhoc.svg', dpi = 1000, bbox_inches='tight')
     
     # i, j = 2, 4
     # vals_first = points_array[:, i]

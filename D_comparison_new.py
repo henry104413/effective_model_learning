@@ -201,7 +201,7 @@ if True:
         # ax.xaxis.gridlines.set_lw(gridlw)
         # ax.yaxis.gridlines.set_lw(gridlw)
         # ax.zaxis.gridlines.set_lw(gridlw)
-    plt.savefig('D-minishing_top_' + str(take_top_prop) + 'proportion_each_chain_combined.svg', dpi = 1000, bbox_inches='tight')
+    plt.savefig('D-minishing_top_' + str(take_top_prop) + 'proportion_each_chain_combined_test.svg', dpi = 1000, bbox_inches='tight')
         
         
         
