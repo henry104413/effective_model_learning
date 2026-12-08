@@ -244,7 +244,7 @@ class BasicModel():
                             if place == TLS:
                                 temp = T(temp, strength*ops[op_on_TLS])
                             elif place == partner:
-                                temp = T(temp, strength*ops[op_on_partner])
+                                temp = T(temp, ops[op_on_partner]) # correction here!! no strength - else strength is effectively squared!!
                             else:
                                 temp = T(temp, ops['id2'])
                                 
