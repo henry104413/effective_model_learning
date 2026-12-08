@@ -31,10 +31,10 @@ import definitions
 # note: files are overwritten if saved with same name
 
 target_file = 'Wit-Fig4-6-0_025'
-experiment_name = '261202-hyperparam'
+experiment_name = '261208-quicktest2'
 defects_count = 2
-repetition_numbers = list(range(1))
-max_iterations = 2200
+repetition_numbers = list(range(4))
+max_iterations = 11000
 if max_iterations == 0:
     raise Exception('Maximum iterations not specified by launcher, hence using default.')
 proportion_to_use = 1

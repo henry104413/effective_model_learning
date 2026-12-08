@@ -42,10 +42,10 @@ default_chain_hyperparams = {
         'shock_anneal_at': False, # iteration to perform switch to annealed regime
         # note: currently annealing only parameters handler
         
-        'fix_tweak_width_at': False, # iteration to fix tweak widths after adaptation
+        'fix_tweak_width_at': 1000000, # iteration to fix tweak widths after adaptation
         # if false or set to zero, no adaptation will take place, same as if adaptation factor False or number 1
         
-        'start_tweak_width_adaptation_at': False, # earliest iteration to start tweak width adaptation
+        'start_tweak_width_adaptation_at': 10000, # earliest iteration to start tweak width adaptation
         
         'fix_temperature_at': False, # iteration to fix tweak widths after adaptation
         # if false or set to zero, no adaptation will take place, same as if adaptation factor False or number 1
@@ -114,9 +114,9 @@ default_chain_hyperparams = {
             },
         
         'params_bounds': { # (lower, upper) bounds when using rejection sampling - False means no rejection sampling to take place
-            'couplings': (0.1, 4),
-            'energies': (0.01, 0.4),   
-            'Ls': (0.01, 0.4)
+            'couplings': (0.1, 10),
+            'energies': (0.01, 1),   
+            'Ls': (0.01, 0.1)
             },
         
         'custom_function_on_dynamics_return': False, #custom_func

@@ -750,7 +750,7 @@ class LearningChain:
                 # !!! AND saved explored log (pseudo)posterior and log likelihood prior do NOT match the model saved
                 # !!! hence now saving under log posterior and log likelihood-prior names the actual matching one
                 self.actual_log_posterior.append(self.actual_log_posterior[-1])
-                self.actual_log_likelihood_prior.append(self.actual_log_posterior[-1])
+                self.actual_log_likelihood_prior.append(self.actual_log_likelihood_prior[-1])
                 
             
             if not self.lean_mode:
