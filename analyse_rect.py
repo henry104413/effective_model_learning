@@ -100,6 +100,7 @@ posteriors = [x[0] + x[1] for x in log_likelihoods_priors]
 
 unit = 'MHz'
 
+# RECTIFICATION (rescaling) of specific model parameters -- here all couplings to squares of parameter values:
 # models for rectification are in:
 # models_by_clusters
 # points
@@ -243,7 +244,7 @@ if not True:
 # find correlations, dendrograms, and clustered parameters in selected cluster combinations
 # for now: do doing 1) all and 2) most popular cluster
 
-if True:
+if not True:
     compact=(2.5,2.5)
     cmap = 'RdBu' # 'RdBu' or 'PiYG' are good
     
@@ -560,6 +561,8 @@ if not True:
 if True:
     champions = {}
     #champ_posteriors = {}
+
+    champ_figsize = (3.41, 8) # single_col_tall_figsize
     
     for c in cluster_choices:
     
@@ -572,20 +575,27 @@ if True:
         
     champions_array = np.stack([champions[x] for x in cluster_choices])
     
-    plt.figure(figsize=single_col_tall_figsize)
+    labels_champ = [x.replace('S1','S') for x in labels_latex]
+    for i in range(len(labels_champ)):
+        labels_champ[i] = labels_champ[i].replace(',', ' ')#'$\\leftrightarrow$')
+        for j in range(10):
+            labels_champ[i] = labels_champ[i].replace('V' + str(j), 'V' + '$_' + str(j) + '$')
+    
+    #%%
+    plt.figure(figsize=champ_figsize)
     axisfontsize = fontsize
     img = plt.imshow(np.transpose(champions_array), interpolation='none', aspect='1')
-    cbar = plt.colorbar(img, fraction=0.015) # , cmap='viridis' ???? not doing anything?
+    cbar = plt.colorbar(img, fraction=0.015, location='top', pad=0.015) # , cmap='viridis' ???? not doing anything?
     plt.set_cmap('viridis')
     cbar.ax.tick_params(labelsize=fontsize)
-    cbar.set_label('(' + unit + ')')
+    cbar.set_label('(' + unit + ')', labelpad = 3)
     plt.xticks(ticks = [x for x in range(champions_array.shape[0])], labels = [x for x in range(champions_array.shape[0])])
     plt.ylabel('parameter', fontsize=axisfontsize)
-    plt.yticks(range(len(labels_latex)), labels = labels_latex)
+    plt.yticks(range(len(labels_latex)), labels = labels_champ)
     plt.xlabel('cluster', fontsize=axisfontsize)
-    plt.gca().tick_params(axis='both', which='major', labelsize=4)
+    plt.gca().tick_params(axis='both', which='major')
     plt.savefig(output_name + '_champions_k' + str(chosen_k) + '.svg',  dpi = 1000, bbox_inches='tight')
-    plt.savefig(output_name + '_champions_k' + str(chosen_k) + '.png',  dpi = 1000, bbox_inches='tight')
+    plt.savefig(output_name + '_champions_k' + str(chosen_k) + '.pdf',  dpi = 1000, bbox_inches='tight')
 
     
 
@@ -623,7 +633,7 @@ if False:
 # 2D histogram of ad-hoc chosen parameters (marginals now)
 from matplotlib.colors import LogNorm
 from matplotlib.ticker import LogLocator
-if True:
+if not True:
     
     figsize_hist = (1.6,1.6)
     
