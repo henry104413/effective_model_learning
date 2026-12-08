@@ -42,10 +42,10 @@ default_chain_hyperparams = {
         'shock_anneal_at': False, # iteration to perform switch to annealed regime
         # note: currently annealing only parameters handler
         
-        'fix_tweak_width_at': 1000000, # iteration to fix tweak widths after adaptation
+        'fix_tweak_width_at': False, # iteration to fix tweak widths after adaptation
         # if false or set to zero, no adaptation will take place, same as if adaptation factor False or number 1
         
-        'start_tweak_width_adaptation_at': 10000, # earliest iteration to start tweak width adaptation
+        'start_tweak_width_adaptation_at': False, # earliest iteration to start tweak width adaptation
         
         'fix_temperature_at': False, # iteration to fix tweak widths after adaptation
         # if false or set to zero, no adaptation will take place, same as if adaptation factor False or number 1
@@ -61,7 +61,7 @@ default_chain_hyperparams = {
         'temperature_adaptation_factor': 1, # now say 2?
         'acc_rate_max': 0.5,
         'acc_rate_min': 0.1,
-        'tweak_width_adaptation_factor_rescaling': 0.995, 
+        'tweak_width_adaptation_factor_rescaling': 0.993, 
         
         
         'params_handler_hyperparams': { 
@@ -714,3 +714,4 @@ def get_hyperparams(batch_name: str) -> dict:
     hyperparameters = copy.deepcopy(default_chain_hyperparams)
     hyperparameters.update(specific_experiment_chain_hyperparams[batch_name])
     return hyperparameters
+
