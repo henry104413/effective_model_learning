@@ -325,6 +325,8 @@ class LearningChain:
             self.explored_acceptance_probability = []
         self.explored_log_posterior = []
         self.explored_log_likelihood_prior = []
+        self.actual_log_posterior = [] # to hold that of accepted model at each step (not of the proposal)
+        self.actual_log_likelihood_prior = [] # to hold that of accepted model at each step (not of the proposal)
         self.current = copy.deepcopy(self.initial)
         self.best = copy.deepcopy(self.current)
         self.windows_acc_RJ = []
@@ -355,6 +357,8 @@ class LearningChain:
                                          + self.prior(self.current, return_minus_log_of=True)))
         self.explored_log_likelihood_prior.append((-self.current_loss/(2*self.MH_temperature),
                                                    -self.prior(self.current, return_minus_log_of=True)))
+        self.actual_log_posterior.append(self.explored_log_posterior[-1])
+        self.actual_log_likelihood_prior.append(self.explored_log_likelihood_prior[-1])
         if self.store_all_proposals: self.explored_proposals.append(copy.deepcopy(self.initial))
         self.explored_acc_vectors.append(self.initial.vectorise_under_library(hyperparameters = self.process_libraries)[0])
         self.acceptance_tracker.append(True)
@@ -430,6 +434,8 @@ class LearningChain:
                                                      + self.prior(self.current, return_minus_log_of=True)))
                 self.explored_log_likelihood_prior.append((-self.current_loss/(2*self.MH_temperature),
                                                            -self.prior(self.current, return_minus_log_of=True)))
+                self.actual_log_posterior.append(self.explored_log_posterior[-1])
+                self.actual_log_likelihood_prior.append(self.explored_log_likelihood_prior[-1])
                 self.step_type_tracker.append('jump to best')
                 
                 # also reset window for acceptance rate:
@@ -724,6 +730,9 @@ class LearningChain:
                 if self.store_all_proposals:
                     self.explored_proposals.append(copy.deepcopy(proposal))
                 self.explored_acc_vectors.append(proposal.vectorise_under_library(hyperparameters = self.process_libraries)[0])
+                # corresponding log pseudoposterior and log likelihood-prior:
+                self.actual_log_posterior.append(self.explored_log_posterior[-1])
+                self.actual_log_likelihood_prior.append(self.explored_log_likelihood_prior[-1])
                 
                 # update accepted step counter:
                 if next_step == 'tweak all parameters':
@@ -733,10 +742,15 @@ class LearningChain:
                 
             else: # ie. reject proposal
                 # note: means current model repeated in chain
+                # !!! CAREFUL this is a misnomer - not storing explored proposals here but accepted models (acc. vectors name correct)
                 self.acceptance_tracker.append(False)
                 if self.store_all_proposals:
                     self.explored_proposals.append(copy.deepcopy(self.current))
                 self.explored_acc_vectors.append(self.current.vectorise_under_library(hyperparameters = self.process_libraries)[0])
+                # !!! AND saved explored log (pseudo)posterior and log likelihood prior do NOT match the model saved
+                # !!! hence now saving under log posterior and log likelihood-prior names the actual matching one
+                self.actual_log_posterior.append(self.actual_log_posterior[-1])
+                self.actual_log_likelihood_prior.append(self.actual_log_posterior[-1])
                 
             
             if not self.lean_mode:
@@ -753,14 +767,16 @@ class LearningChain:
         self.best.final_loss = self.best_loss
         
         self.all_proposals = {'acceptance': self.acceptance_tracker,
-                              'log_likelihood_prior': self.explored_log_likelihood_prior,
+                              'proposal_log_likelihood_prior': self.explored_log_likelihood_prior,
+                              'log_likelihood_prior': self.actual_log_likelihood_prior,
                               'step_types': self.step_type_tracker
                              }
         if not self.lean_mode:
             self.all_proposals['loss'] = self.explored_loss
             self.all_proposals['acceptance_probability'] = self.explored_acceptance_probability
             self.all_proposals['annealed'] = self.annealing_tracker
-        self.all_proposals['log_posterior'] = self.explored_log_posterior
+        self.all_proposals['proposal_log_posterior'] = self.explored_log_posterior
+        self.all_proposals['log_posterior'] = self.actual_log_posterior
         if self.store_all_proposals:
             self.all_proposals['proposals'] = self.explored_proposals
         self.all_proposals['vectors'] = self.explored_acc_vectors
