@@ -115,13 +115,13 @@ default_chain_hyperparams = {
         
         'params_bounds': { # (lower, upper) bounds when using rejection sampling - False means no rejection sampling to take place
             'couplings': (0.1, 10),
-            'energies': (0.01, 1),   
-            'Ls': (0.01, 0.1)
+            'energies': (0.1, 2),   
+            'Ls': (0.01, 0.2)
             },
         
         'custom_function_on_dynamics_return': False, #custom_func
         
-        'iterations_till_progress_update': 1000
+        'iterations_till_progress_update': 100
 }        
         
 

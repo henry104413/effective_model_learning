@@ -45,12 +45,12 @@ single_col_square_figsize=(3.41,3.41)
 
 #%%
 # settings and source data:
-experiment_name_base = '261027-2M-exp'
+experiment_name_base = '261208-4M'
 og_source = '_Wit-Fig4-6-0_025' # in naming convention referencing original data used to create simulated data 
 config_name = 'Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-'
-noise_stdevs = [0.01]
+noise_stdevs = [0.05]
 Ds = [2]#[1,2,3]
-Rs = [i for i in range(4)]#[1,2,3] # for combining chains - same for all Ds above
+Rs = [i for i in range(100)]#[1,2,3] # for combining chains - same for all Ds above
 if False: Rs_tag = ''.join([x + ',' for x in map(str, Rs)])[:-1] # lists all Rs - may crash if file name too long
 if len(Rs)>1: Rs_tag = str(Rs[0]) + 'thru' + str(Rs[-1]) 
 else: Rs_tag = str(Rs[0])

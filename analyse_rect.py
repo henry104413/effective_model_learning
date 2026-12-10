@@ -49,17 +49,17 @@ inset_figsize=(1.5,1)
 
 
 # settings:
-experiment_name = '261103-4M'
+experiment_name = '261208-quicktest4'
 noise_stdev = 0.05 # set None if not included in file name
 D = 2
-Rs = [i for i in range(90)] # for D2
+Rs = [i for i in range(9)] # for D2
 og_source = 'Wit-Fig4-6-0_025'
 config_name = 'Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-'
 if False: Rs_tag = ''.join([x + ',' for x in map(str, Rs)])[:-1] # lists all Rs - may crash if file name too long
 if len(Rs)>1: Rs_tag = str(Rs[0]) + 'thru' + str(Rs[-1]) 
 else: Rs_tag = str(Rs[0])
-clustering_name = 'e500'
-chosen_k = 4 #
+clustering_name = 'e1000'
+chosen_k = 6 #
 correlation_hierarchical_clustering_thresholds = [0.7, 0.5]
 target_data_pickle_file = (
     'simulated-std' + str(noise_stdev).replace('.', 'p')
@@ -105,16 +105,17 @@ unit = 'MHz'
 # models_by_clusters
 # points
 # points is directly list of models, models_by_clusters is a dictionary of such lists
-rect_mask = [(',' in x) for x in labels] # mask list of same length as each model, picks out couplings
-for c in models_by_clusters.keys():
-    for j, m in enumerate(models_by_clusters[c]): # j is index of model 
+if False:
+    rect_mask = [(',' in x) for x in labels] # mask list of same length as each model, picks out couplings
+    for c in models_by_clusters.keys():
+        for j, m in enumerate(models_by_clusters[c]): # j is index of model 
+            for i, flag in enumerate(rect_mask): # i is index of parameter (to match flag checking if it's a coupling)
+                if flag:
+                    models_by_clusters[c][j][i] = models_by_clusters[c][j][i]**2
+    for j, m in enumerate(points): # j is index of model
         for i, flag in enumerate(rect_mask): # i is index of parameter (to match flag checking if it's a coupling)
             if flag:
-                models_by_clusters[c][j][i] = models_by_clusters[c][j][i]**2
-for j, m in enumerate(points): # j is index of model
-    for i, flag in enumerate(rect_mask): # i is index of parameter (to match flag checking if it's a coupling)
-        if flag:
-            points[j][i] = points[j][i]**2
+                points[j][i] = points[j][i]**2
 
 # note: files needed for import given a choice of k are:
 # lowest R best model pickle (for extracting process labels)
@@ -582,15 +583,16 @@ if True:
             labels_champ[i] = labels_champ[i].replace('V' + str(j), 'V' + '$_' + str(j) + '$')
     
     #%%
+    champ_figsize = (2, 3)
     plt.figure(figsize=champ_figsize)
     axisfontsize = fontsize
-    img = plt.imshow(np.transpose(champions_array), interpolation='none', aspect='1')
+    img = plt.imshow(np.transpose(champions_array), interpolation='none', aspect='0.5')
     cbar = plt.colorbar(img, fraction=0.015, location='top', pad=0.015) # , cmap='viridis' ???? not doing anything?
-    plt.set_cmap('viridis')
+    plt.set_cmap('gist_rainbow')
     cbar.ax.tick_params(labelsize=fontsize)
     cbar.set_label('(' + unit + ')', labelpad = 3)
     plt.xticks(ticks = [x for x in range(champions_array.shape[0])], labels = [x for x in range(champions_array.shape[0])])
-    plt.ylabel('parameter', fontsize=axisfontsize)
+    #plt.ylabel('parameter', fontsize=axisfontsize)
     plt.yticks(range(len(labels_latex)), labels = labels_champ)
     plt.xlabel('cluster', fontsize=axisfontsize)
     plt.gca().tick_params(axis='both', which='major')
