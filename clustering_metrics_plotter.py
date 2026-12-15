@@ -28,7 +28,7 @@ single_col_square_figsize=(3.41,3.41)
 #colours = list(matplotlib.colormaps['Set1'].resampled(15)(range(15)))
 colours = colorcet.glasbey_dark[:15]
 
-clustering_name = '261103-4M_std0p05_Wit-Fig4-6-0_025_Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-_D2_Rs0thru89_e500_clustering'
+clustering_name = '261208-4M_std0p05_Wit-Fig4-6-0_025_Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-_D2_Rs0thru99_e1000_clustering'
 # clustering_name = '261027-2M-exp_std0_Wit-Fig4-6-0_025_Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-_D2_Rs0thru4_e500_clustering'
 SSEs_import = np.genfromtxt(clustering_name + '_SSEs.csv', delimiter=',').transpose()
 silh_import = np.genfromtxt(clustering_name + '_silhouette_scores.csv', delimiter=',').transpose()

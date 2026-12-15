@@ -121,7 +121,7 @@ default_chain_hyperparams = {
         
         'custom_function_on_dynamics_return': False, #custom_func
         
-        'iterations_till_progress_update': 100
+        'iterations_till_progress_update': 1000
 }        
         
 

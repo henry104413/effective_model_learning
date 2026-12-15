@@ -49,17 +49,17 @@ inset_figsize=(1.5,1)
 
 
 # settings:
-experiment_name = '261208-quicktest4'
+experiment_name = '261208-4M'
 noise_stdev = 0.05 # set None if not included in file name
 D = 2
-Rs = [i for i in range(9)] # for D2
+Rs = [i for i in range(100)] # for D2
 og_source = 'Wit-Fig4-6-0_025'
 config_name = 'Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-'
 if False: Rs_tag = ''.join([x + ',' for x in map(str, Rs)])[:-1] # lists all Rs - may crash if file name too long
 if len(Rs)>1: Rs_tag = str(Rs[0]) + 'thru' + str(Rs[-1]) 
 else: Rs_tag = str(Rs[0])
 clustering_name = 'e1000'
-chosen_k = 6 #
+chosen_k = 5 #
 correlation_hierarchical_clustering_thresholds = [0.7, 0.5]
 target_data_pickle_file = (
     'simulated-std' + str(noise_stdev).replace('.', 'p')
@@ -245,12 +245,18 @@ if not True:
 # find correlations, dendrograms, and clustered parameters in selected cluster combinations
 # for now: do doing 1) all and 2) most popular cluster
 
-if not True:
+if True:
     compact=(2.5,2.5)
     cmap = 'RdBu' # 'RdBu' or 'PiYG' are good
     
     # list of lists, each inner list for combinations of cluster to analyse together: 
     cluster_combinations = []
+    
+    # lists of clusters to show in upper and lower triangulars in split correlation matrix
+    CML_clusters = [1] # upper
+    CMU_clusters = [4] # lower
+    # use (list(models_by_clusters.keys())) for all clusters
+    
     # each separately - CURRENTLY DISABLED:
     if not False:
         cluster_combinations.extend([x] for x in (models_by_clusters.keys()))
@@ -289,40 +295,42 @@ if not True:
         dissimilarity = 1 - abs(CM)
         Z = linkage(squareform(dissimilarity), 'complete')
         
-        if cluster_combination == [0]: CM0 = copy.deepcopy(CM)
-        if cluster_combination == (list(models_by_clusters.keys())): CM1 = copy.deepcopy(CM)
+        if cluster_combination == CML_clusters: CML = copy.deepcopy(CM)
+        if cluster_combination == CMU_clusters: CMU = copy.deepcopy(CM)
         
-        # plot correlation matrix:
-        plt.figure(figsize=compact)
-        ax = seaborn.heatmap(CM, annot=False, cmap=cmap, fmt='.2f', linewidths=0.5, vmin = -1, vmax = 1,
-                             xticklabels=True, yticklabels=True,
-                             square=True,
-                             #mask= np.triu(np.ones_like(CM, dtype=bool), k=1), # to just show triangle!!
-                             cbar_kws={'orientation': 'horizontal',
-                                       'location': 'top',
-                                       'pad': 0.02,})
-        cbar = ax.collections[0].colorbar
-        cbar.ax.tick_params(pad=1)
-        cbar.set_label('correlation', labelpad=2)
-        
-        # colormaps: coolwarm, PiYG
-        plt.savefig(output_name + '_Cs' + Cs_tag + '_mat.svg', dpi = 1000, bbox_inches='tight')
-        
-        # hierarchical clustering:
-        
-        # plot dendrogram: 
-        with plt.rc_context({'lines.linewidth': 0.5}):
+        if False:
+        # cluster combinations - currently all individually as well as all together
+            # plot correlation matrix:
             plt.figure(figsize=compact)
-            #plt.gca().tick_params(axis='y', rotation=0)
-            dendrogram(Z, labels=data.columns, orientation='right'
-                       ,leaf_rotation=0
-                       ,leaf_font_size=fontsize
-                       , color_threshold = 0 # default: 0.7*max(Z[:,2])
-                       , above_threshold_color = 'purple'
-                       )
-            plt.xlabel('dissimilarity')
-            plt.savefig(output_name + '_Cs' + Cs_tag + '_dendrogram.svg', dpi = 1000, bbox_inches='tight')
+            ax = seaborn.heatmap(CM, annot=False, cmap=cmap, fmt='.2f', linewidths=0.5, vmin = -1, vmax = 1,
+                                 xticklabels=True, yticklabels=True,
+                                 square=True,
+                                 #mask= np.triu(np.ones_like(CM, dtype=bool), k=1), # to just show triangle!!
+                                 cbar_kws={'orientation': 'horizontal',
+                                           'location': 'top',
+                                           'pad': 0.02,})
+            cbar = ax.collections[0].colorbar
+            cbar.ax.tick_params(pad=1)
+            cbar.set_label('correlation', labelpad=2)
+            
+            # colormaps: coolwarm, PiYG
+            plt.savefig(output_name + '_Cs' + Cs_tag + '_mat.svg', dpi = 1000, bbox_inches='tight')
         
+            # hierarchical clustering:
+            
+            # plot dendrogram: 
+            with plt.rc_context({'lines.linewidth': 0.5}):
+                plt.figure(figsize=compact)
+                #plt.gca().tick_params(axis='y', rotation=0)
+                dendrogram(Z, labels=data.columns, orientation='right'
+                           ,leaf_rotation=0
+                           ,leaf_font_size=fontsize
+                           , color_threshold = 0 # default: 0.7*max(Z[:,2])
+                           , above_threshold_color = 'purple'
+                           )
+                plt.xlabel('dissimilarity')
+                plt.savefig(output_name + '_Cs' + Cs_tag + '_dendrogram.svg', dpi = 1000, bbox_inches='tight')
+            
         # plot correlation matrix with clustered parameters
         # note: now clustering parameters not models!!
         if not True:
@@ -348,31 +356,39 @@ if not True:
                                 xticklabels=True, yticklabels=True)
                 plt.savefig(output_name + '_Cs' + Cs_tag + '_thr' + str(threshold) + '_cmat.svg', dpi = 1000, bbox_inches='tight')
             
-    # cheeky split correlation matrix (comparing cluster 0 and 1 here, each in one triangle):
+    # cheeky split correlation matrix (comparing cluster 0 and all here, each in one triangle):
     # plot correlation matrix:
     plt.figure(figsize=compact)
-    ax1 = seaborn.heatmap(CM0, annot=False, cmap=cmap, fmt='.2f', linewidths=0.5, vmin = -1, vmax = 1,
+    ax1 = seaborn.heatmap(CML, annot=False, cmap=cmap, fmt='.2f', linewidths=0.5, vmin = -1, vmax = 1,
                          xticklabels=True, yticklabels=True,
                          square=True,
-                         mask= np.triu(np.ones_like(CM0, dtype=bool), k=1), # to just show triangle!!
+                         mask= np.triu(np.ones_like(CML, dtype=bool), k=1), # to just show triangle!!
                          cbar_kws={'orientation': 'horizontal',
                                    'location': 'top',
                                    'pad': 0.02,})
     cbar = ax1.collections[0].colorbar
     cbar.ax.tick_params(pad=1)
     cbar.set_label('correlation', labelpad=2)
-    ax2 = seaborn.heatmap(CM1, annot=False, cmap=cmap, fmt='.2f', linewidths=0.5, vmin = -1, vmax = 1,
+    ax2 = seaborn.heatmap(CMU, annot=False, cmap=cmap, fmt='.2f', linewidths=0.5, vmin = -1, vmax = 1,
                          xticklabels=True, yticklabels=True,
                          square=True,
-                         mask= np.tril(np.ones_like(CM1, dtype=bool), k=0),
+                         mask= np.tril(np.ones_like(CMU, dtype=bool), k=0),
                          cbar = False)
-    plt.savefig(output_name + '_C0LT_CallUT_mat.svg', dpi = 1000, bbox_inches='tight')    
+    LT_tag = ''.join([str(x) + ',' for x in CML_clusters])[:-1]
+    UT_tag = ''.join([str(x) + ',' for x in CMU_clusters])[:-1]
+    plt.savefig(output_name + '_C' + LT_tag + 'LT_' + UT_tag + 'UT_mat.svg', dpi = 1000, bbox_inches='tight')    
     
     
 # %%
 # popularity of different processes:
 # CURRENTLY compare UP TO 5 most popular clusters (slicing capped by number of clusters)
 if True:
+    labels_champ = [x.replace('S1','S') for x in labels_latex]
+    for i in range(len(labels_champ)):
+        labels_champ[i] = labels_champ[i].replace(',', ' ')#'$\\leftrightarrow$')
+        for j in range(10):
+            labels_champ[i] = labels_champ[i].replace('V' + str(j), 'V' + '$_' + str(j) + '$')
+
     cluster_choices = clusters_by_pop_desc[0:5]
     # cluster_choices = [2,3,4] # for LN D=1
     # formatting - must have options for at least each cluster choice, can be longer:
@@ -390,8 +406,8 @@ if True:
         plt.barh(range(len(labels)), pops_choice,
                 color = colours[i], alpha = alphas[i], height = heights[i], label = 'cluster ' + str(cluster_choice))
     plt.xlabel('presence')
-    plt.ylabel('parameter')
-    plt.yticks(range(len(labels)), labels_latex)
+    #plt.ylabel('parameter')
+    plt.yticks(range(len(labels)), labels_champ)
     plt.legend()
     plt.savefig(output_name + '_process_popularity' + '.svg', 
                 dpi = 1000, bbox_inches='tight')
@@ -407,7 +423,7 @@ if True:
 # then can do mean, std over columns
 # plot this vs target
 
-if False:
+if True:
     # section settings:
     cluster_choices = list(range(chosen_k)) # note: now taken from above section, enable if required separately
     samples = 1000
@@ -497,7 +513,7 @@ if False:
     
 #%%    
 # plot dynamics sweep of all chosen clusters combined, and all chosen clusters separate dynamics overlay 
-if not True:
+if True:
     # !!! CAREFUL!! this has not yet been updated with weights for just specific clusters selection
     
     cluster_choices = key
@@ -563,8 +579,6 @@ if True:
     champions = {}
     #champ_posteriors = {}
 
-    champ_figsize = (3.41, 8) # single_col_tall_figsize
-    
     for c in cluster_choices:
     
         # find highest posterior and corresponding parameter vector (point) for each cluster assignment c
@@ -588,7 +602,7 @@ if True:
     axisfontsize = fontsize
     img = plt.imshow(np.transpose(champions_array), interpolation='none', aspect='0.5')
     cbar = plt.colorbar(img, fraction=0.015, location='top', pad=0.015) # , cmap='viridis' ???? not doing anything?
-    plt.set_cmap('gist_rainbow')
+    plt.set_cmap('viridis')
     cbar.ax.tick_params(labelsize=fontsize)
     cbar.set_label('(' + unit + ')', labelpad = 3)
     plt.xticks(ticks = [x for x in range(champions_array.shape[0])], labels = [x for x in range(champions_array.shape[0])])
@@ -635,15 +649,15 @@ if False:
 # 2D histogram of ad-hoc chosen parameters (marginals now)
 from matplotlib.colors import LogNorm
 from matplotlib.ticker import LogLocator
-if not True:
+if True:
     
-    figsize_hist = (1.6,1.6)
+    figsize_hist = (1.4,1.4)
     
     
     # points_here = points # all models
     
     # specific clusters
-    take_clusters = [0,1,2,3]
+    take_clusters = [1]
     
     points_here = []
     descriptor = ''
@@ -660,7 +674,7 @@ if not True:
             x = x.replace('V' + str(j), 'V' + '$_' + str(j) + '$')
         return x
         
-    i, j = 8,10 # 3,4  and 8,10
+    i, j = 8,9
     vals_first = points_array[:, i]
     param_label_first = dresser(labels_latex[i])
     filename_label_first = labels[i]
@@ -672,7 +686,7 @@ if not True:
         vals_second = vals_second[vals_second != 0]
     plt.figure(figsize=figsize_hist)
     cs, xs, ys, _ = plt.hist2d(vals_first, vals_second, bins=50, density = False, cmin=1, cmax=100000,
-                               norm=LogNorm())
+                               norm=LogNorm(), cmap='viridis')
     
     #plt.colorbar(label='count (log)')
     cax = plt.gca().inset_axes([0.90, 0.6, 0.02, 0.3])
@@ -689,7 +703,7 @@ if not True:
     #plt.ylim(0,600)
     #plt.xscale('log')
     plt.ylabel(param_label_second  + ' (' + unit + ')')
-    plt.xlim((0,16)); plt.ylim((0,8)) # 10-8, 15-8
+    plt.xlim((0,6)); plt.ylim((0,6)) # 10-8, 15-8
     plt.gca().set_aspect('equal')
     filename_label = filename_label_first + '-' + filename_label_second
     

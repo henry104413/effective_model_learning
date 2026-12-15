@@ -46,7 +46,7 @@ single_col_square_figsize=(3.41,3.41)
 
 target_files = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025", "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
 defects_counts = [1,2,3]
-repetition_numbers = [5] # only works if same Rs for each, otherwise have to specify and zip
+repetition_numbers = [10] # only works if same Rs for each, otherwise have to specify and zip
 FDRs = list(itertools.product(target_files, defects_counts, repetition_numbers))
 
 #%%
@@ -61,7 +61,7 @@ def execute_clustering(run_configs: tuple) -> None:
 
     #%%
     # settings and source data:
-    experiment_name_base = '261027-2M-exp'
+    experiment_name_base = '261210-2M-exp'
     og_source = '_' + target_file # in naming convention referencing original data used to create simulated data 
     config_name = 'Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-'
     noise_stdevs = [0]
