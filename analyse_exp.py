@@ -36,6 +36,7 @@ plt.rcParams['axes.linewidth'] = 0.25
 plt.rcParams['xtick.major.width'] = 0.25
 plt.rcParams['ytick.major.width'] = 0.25
 single_col_figsize=(3.41,2)
+single_col_figsize=(2.4,1.5) # for 3 side by side horizontal figure
 single_col_tall_figsize=(3.41,4)
 single_col_square_figsize=(3.41,3.41)
 #colours = list(matplotlib.colormaps['Set1'].resampled(15)(range(15)))
@@ -43,11 +44,11 @@ colours = colorcet.glasbey_dark[:15]
 inset_figsize=(1.5,1)
 
 
-testmode = False
+testmode = not True
 
 # assuming same D for each og_file and same number of Rs for each combination
 og_sources = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025", "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
-if testmode: og_sources = ["Wit-Fig4-6-0_025"]
+if testmode: og_sources = ["Wit-Fig4-6-0_025", "Wit-Fig4-5-0_1"]
 Ds = [1,2,3]
 if testmode: Ds = [2]
 og_sources_Ds = [(og_source, D) for og_source in og_sources for D in Ds]
@@ -63,12 +64,14 @@ ks = [4,4,5,
      4,4,4,
      4,5,5,
      ]
-if testmode: ks = [4 for x in og_sources_Ds]
+if testmode or True: ks = [4 for x in og_sources_Ds]
 # chosen ks CORRESPONDING TO each combination in order: first og_source with all its Ds etc.
 # !!! this currently has to be populated manually (user choice of k)
 
 og_sources_Ds_ks = [(og_sources_Ds[i][0], og_sources_Ds[i][1], ks[i]) for i in range(len(og_sources_Ds))]
     # restoring - damping (MHz)
+
+legend_cols = len(og_sources)
 
 #%%
 
@@ -640,8 +643,15 @@ if True:
                              alpha = 1,
                              #label = 'target'
                              )
-            leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + legend_labels['descriptor'],
-                       loc = 'upper right')
+            if False: # full thing with D, quantities and their values for different datasets  
+                leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + legend_labels['descriptor'],
+                           loc = 'upper right', ncols = legend_cols)
+            else: # just showing the D, no dataset defining quantities
+                leg = plt.gca().legend([],[],
+                                       title = r'$D = $'  + str(plotting_D),
+                                       loc = 'upper right', ncols = legend_cols,
+                                       labelspacing=0,
+                                       handlelength=0)
             title = leg.get_title()
             title.set_ha("center")
             title.set_multialignment("center")
@@ -655,8 +665,12 @@ for og_source in og_sources:
     plt.plot([0,0.5,1],[1,0,0],
              alpha = 0.75, linewidth = 0.75,
              color=colours_datasets[og_source], label = human_labels[og_source])
-leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + human_labels['descriptor'],
-           loc = 'upper right')
+if False: # full thing with D, quantities and their values for different datasets  
+    leg = plt.gca().legend(title = r'$D = $' + str(plotting_D) + human_labels['descriptor'],
+                           loc = 'upper right', ncols = legend_cols)
+else: # without D
+    leg = plt.gca().legend(title = human_labels['descriptor'][1:],
+                           loc = 'upper right', ncols = legend_cols)
 title = leg.get_title()
 title.set_ha("center")
 title.set_multialignment("center")
