@@ -242,7 +242,8 @@ class BasicModel():
                         for place in self.TLSs:
                             
                             if place == TLS:
-                                temp = T(temp, strength*ops[op_on_TLS])
+                                temp = T(temp, strength*ops[op_on_TLS]) # correct one!!!
+                                # temp = T(temp, (strength**2)*ops[op_on_TLS]) # older wrong one equivalent !!!
                             elif place == partner:
                                 temp = T(temp, ops[op_on_partner]) # correction here!! no strength - else strength is effectively squared!!
                             else:

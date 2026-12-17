@@ -41,11 +41,11 @@ import definitions
 # defaults specified here if unavailable
 # note: files are overwritten if saved with same name
 
-experiment_name = '261210-2M-exp'
-target_files = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025", "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
-defects_counts = [1,2,3]
-repetition_numbers = list(range(0,5))
-max_iterations = 2000000
+experiment_name = '261217-quicktest1'
+target_files = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025"]#, "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
+defects_counts = [1]#,2,3]
+repetition_numbers = list(range(0,2))
+max_iterations = 2000
 if max_iterations == 0:
     raise Exception('Maximum iterations not specified by launcher, hence using default.')
 proportion_to_use = 1

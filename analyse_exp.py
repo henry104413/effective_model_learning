@@ -44,13 +44,13 @@ colours = colorcet.glasbey_dark[:15]
 inset_figsize=(1.5,1)
 
 
-testmode = not True
+testmode = not not True
 
 # assuming same D for each og_file and same number of Rs for each combination
 og_sources = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025", "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
-if testmode: og_sources = ["Wit-Fig4-6-0_025", "Wit-Fig4-5-0_1"]
+if testmode: og_sources = ["Wit-Fig4-6-0_025"]#, "Wit-Fig4-5-0_1"]
 Ds = [1,2,3]
-if testmode: Ds = [2]
+if testmode: Ds = [1]
 og_sources_Ds = [(og_source, D) for og_source in og_sources for D in Ds]
 human_labels = {"Wit-Fig4-5-0_1": '5\n0.1',
                 "Wit-Fig4-6-0_025": '6\n0.025',
@@ -64,7 +64,7 @@ ks = [4,4,5,
      4,4,4,
      4,5,5,
      ]
-if testmode or True: ks = [4 for x in og_sources_Ds]
+if testmode or True: ks = [3 for x in og_sources_Ds]
 # chosen ks CORRESPONDING TO each combination in order: first og_source with all its Ds etc.
 # !!! this currently has to be populated manually (user choice of k)
 
@@ -80,14 +80,14 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
     og_source, D, k = og_source_D_k
     
     # settings:
-    experiment_name = '261027-2M-exp'
+    experiment_name = '261217-quicktest1'
     noise_stdev = 0 # set None if not included in file name
-    Rs = [i for i in range(5)] # for D2
+    Rs = [i for i in range(2)] # for D2
     config_name = 'Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-'
     if False: Rs_tag = ''.join([x + ',' for x in map(str, Rs)])[:-1] # lists all Rs - may crash if file name too long
     if len(Rs)>1: Rs_tag = str(Rs[0]) + 'thru' + str(Rs[-1]) 
     else: Rs_tag = str(Rs[0])
-    clustering_name = 'e500'
+    clustering_name = 'e1000'
     chosen_k = k # e1000: 0.1: 5, 0.05: 4/7, 0.01: 6 none good
     correlation_hierarchical_clustering_thresholds = [0.7, 0.5]
     
@@ -464,7 +464,7 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
     
     #%%
     # also plot champion parameter vectors for chosen clusters:
-    if not True:
+    if False:
         champions = {}
         #champ_posteriors = {}
         
@@ -594,8 +594,8 @@ if __name__ == '__main__' and True:
 #%%
 # cumul dynamics set: list of dicts (keys obs, entries tuples of (ts, means, stds, target))
 # corresponds to elements of list (og_source, D)
-experiment_name = '261027-2M-exp'
-clustering_name = 'e500'
+experiment_name = '261217-quicktest1'
+clustering_name = 'e1000'
 filename = experiment_name + '_' + clustering_name
 curveLW = 0.75
 ebarLW = 0.5

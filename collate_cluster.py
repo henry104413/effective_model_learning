@@ -286,7 +286,9 @@ for noise_stdev in noise_stdevs:
             centres.append(kmeans.cluster_centers_)
             assignments.append(kmeans.labels_)
             iters_required.append(kmeans.n_iter_)
-            silhouette_scores.append(sklearn.metrics.silhouette_score(points_array, kmeans.labels_))
+            if k >= 2:
+                silhouette_scores.append(sklearn.metrics.silhouette_score(points_array, kmeans.labels_))
+            else: silhouette_scores.append(np.nan)
             
             # save outputs for this k:
             outputs_each_k[k] = {}    
@@ -294,7 +296,10 @@ for noise_stdev in noise_stdevs:
             outputs_each_k[k]['centres'] = kmeans.cluster_centers_
             outputs_each_k[k]['assignments'] = kmeans.labels_
             outputs_each_k[k]['iters_required'] = kmeans.n_iter_
-            outputs_each_k[k]['silhouette_scores'] = sklearn.metrics.silhouette_score(points_array, kmeans.labels_)
+            if k >= 2:
+                outputs_each_k[k]['silhouette_scores'] = sklearn.metrics.silhouette_score(points_array, kmeans.labels_)
+            else:
+                outputs_each_k[k]['silhouette_scores'] = np.nan
         
             # profiling:
             if verbosity > 0 or True:
@@ -310,62 +315,64 @@ for noise_stdev in noise_stdevs:
         
         
         #%% metrics to find k:
-        
-        # automatically find knee/elbow aka maximum curvature point:
-        knee_finder = kneed.KneeLocator(clusters_counts,
-                                        SSEs,
-                                        curve="convex",
-                                        direction="decreasing"
-                                        )
-        elbow = knee_finder.elbow
-        print('\nElbow found at ' + str(elbow) + ' clusters.\n', flush = True)
-        
-        # # save dictionary containing successfully imported filenames, explored cluster numbers, 
-        # # and list of assignments (in order of filenames) for each explored cluster number:
-        # clustering_output = {'filenames': filenames,
-        #                      #'clusters_counts': clusters_counts, # already available in keys of assignments
-        #                      'assignments': {int(clusters_counts[i]): [int(x) for x in assignments[i]] for i in range(len(clusters_counts))}
-        #                      }
-        # with open(output_name + '_clustering_output.json', 'w') as filestream:
-        #     json.dump(clustering_output,  filestream)
-        
-        # save SSE and silhouette score vs number of clusters as csv files:
-        np.savetxt(output_name + '_clustering_SSEs.csv', 
-                   np.transpose([clusters_counts, SSEs]),
-                   header = 'clusters,SSEs',
-                   delimiter = ',', comments = '')
-        np.savetxt(output_name + '_clustering_silhouette_scores.csv', 
-                   np.transpose([clusters_counts, silhouette_scores]),
-                   header = 'clusters,silhouettes',
-                   delimiter = ',', comments = '')
-        
-        # xlabels for numbers of clusters with just edges (to avoid overlapping when dense)
-        x_tick_labels = [clusters_counts[0]] + ['' for x in range(len(clusters_counts)-2)] + [clusters_counts[-1]]
-        if not (type(elbow) == type(None)):
-            x_tick_labels[elbow - 
-            clusters_counts[0]] = elbow
-        
-        # plot and save SSE vs number of clusters:
-        plt.figure(tight_layout = True, figsize=single_col_figsize)
-        plt.plot(clusters_counts, SSEs, 'b', linewidth = 0.5)
-        plt.xlabel('number of clusters')
-        plt.ylabel('SSE')
-        plt.xticks(ticks = clusters_counts, labels = x_tick_labels)
-        plt.title('elbow found at ' + str(elbow))
-        plt.savefig(output_name + '_clustering_SSEs.svg',  dpi = 1000, bbox_inches='tight')
-        plt.clf()
-        
-        # plot and save silhouette score vs number of clusters
-        plt.figure(tight_layout = True, figsize=single_col_figsize)
-        plt.plot(clusters_counts, silhouette_scores, 'r', linewidth = 0.5)
-        plt.xlabel('number of clusters')
-        plt.ylabel('silhouette score')
-        plt.ylim([-0.1,1])
-        plt.xticks(clusters_counts, x_tick_labels)
-        #plt.title(output_name)
-        plt.savefig(output_name + '_clustering_silhouette_scores.svg',  dpi = 1000, bbox_inches='tight')
-        plt.clf()
-                   
+            
+        if max_clusters > min_clusters:
+            
+            # automatically find knee/elbow aka maximum curvature point:
+            knee_finder = kneed.KneeLocator(clusters_counts,
+                                            SSEs,
+                                            curve="convex",
+                                            direction="decreasing"
+                                            )
+            elbow = knee_finder.elbow
+            print('\nElbow found at ' + str(elbow) + ' clusters.\n', flush = True)
+            
+            # # save dictionary containing successfully imported filenames, explored cluster numbers, 
+            # # and list of assignments (in order of filenames) for each explored cluster number:
+            # clustering_output = {'filenames': filenames,
+            #                      #'clusters_counts': clusters_counts, # already available in keys of assignments
+            #                      'assignments': {int(clusters_counts[i]): [int(x) for x in assignments[i]] for i in range(len(clusters_counts))}
+            #                      }
+            # with open(output_name + '_clustering_output.json', 'w') as filestream:
+            #     json.dump(clustering_output,  filestream)
+            
+            # save SSE and silhouette score vs number of clusters as csv files:
+            np.savetxt(output_name + '_clustering_SSEs.csv', 
+                       np.transpose([clusters_counts, SSEs]),
+                       header = 'clusters,SSEs',
+                       delimiter = ',', comments = '')
+            np.savetxt(output_name + '_clustering_silhouette_scores.csv', 
+                       np.transpose([clusters_counts, silhouette_scores]),
+                       header = 'clusters,silhouettes',
+                       delimiter = ',', comments = '')
+            
+            # xlabels for numbers of clusters with just edges (to avoid overlapping when dense)
+            x_tick_labels = [clusters_counts[0]] + ['' for x in range(len(clusters_counts)-2)] + [clusters_counts[-1]]
+            if not (type(elbow) == type(None)):
+                x_tick_labels[elbow - 
+                clusters_counts[0]] = elbow
+            
+            # plot and save SSE vs number of clusters:
+            plt.figure(tight_layout = True, figsize=single_col_figsize)
+            plt.plot(clusters_counts, SSEs, 'b', linewidth = 0.5)
+            plt.xlabel('number of clusters')
+            plt.ylabel('SSE')
+            plt.xticks(ticks = clusters_counts, labels = x_tick_labels)
+            plt.title('elbow found at ' + str(elbow))
+            plt.savefig(output_name + '_clustering_SSEs.svg',  dpi = 1000, bbox_inches='tight')
+            plt.clf()
+            
+            # plot and save silhouette score vs number of clusters
+            plt.figure(tight_layout = True, figsize=single_col_figsize)
+            plt.plot(clusters_counts, silhouette_scores, 'r', linewidth = 0.5)
+            plt.xlabel('number of clusters')
+            plt.ylabel('silhouette score')
+            plt.ylim([-0.1,1])
+            plt.xticks(clusters_counts, x_tick_labels)
+            #plt.title(output_name)
+            plt.savefig(output_name + '_clustering_silhouette_scores.svg',  dpi = 1000, bbox_inches='tight')
+            plt.clf()
+                       
         
         #%% cluster assignments big file:
         
