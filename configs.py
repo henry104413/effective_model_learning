@@ -61,7 +61,7 @@ default_chain_hyperparams = {
         'temperature_adaptation_factor': 1, # now say 2?
         'acc_rate_max': 0.5,
         'acc_rate_min': 0.1,
-        'tweak_width_adaptation_factor_rescaling': 0.995, 
+        'tweak_width_adaptation_factor_rescaling': 0.993, 
         
         
         'params_handler_hyperparams': { 
@@ -114,9 +114,9 @@ default_chain_hyperparams = {
             },
         
         'params_bounds': { # (lower, upper) bounds when using rejection sampling - False means no rejection sampling to take place
-            'couplings': (0.1, 4),
-            'energies': (0.01, 0.4),   
-            'Ls': (0.01, 0.4)
+            'couplings': (0.1, 10),
+            'energies': (0.1, 2),   
+            'Ls': (0.01, 0.2)
             },
         
         'custom_function_on_dynamics_return': False, #custom_func
@@ -714,3 +714,4 @@ def get_hyperparams(batch_name: str) -> dict:
     hyperparameters = copy.deepcopy(default_chain_hyperparams)
     hyperparameters.update(specific_experiment_chain_hyperparams[batch_name])
     return hyperparameters
+
