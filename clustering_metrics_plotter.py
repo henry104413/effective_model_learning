@@ -23,12 +23,13 @@ plt.rcParams['xtick.major.width'] = 0.25
 plt.rcParams['ytick.major.width'] = 0.25
 single_col_figsize=(3.41,2)
 inset_figsize=(1.5,1)
+inset_figsize=(1.4, 0.8)
 single_col_tall_figsize=(3.41,4)
 single_col_square_figsize=(3.41,3.41)
 #colours = list(matplotlib.colormaps['Set1'].resampled(15)(range(15)))
 colours = colorcet.glasbey_dark[:15]
 
-clustering_name = '261208-4M_std0p05_Wit-Fig4-6-0_025_Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-_D2_Rs0thru99_e1000_clustering'
+clustering_name = '261027-2M-exp_std0_Wit-Fig4-6-0_025_Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-_D2_Rs0thru4_e500_clustering'
 # clustering_name = '261027-2M-exp_std0_Wit-Fig4-6-0_025_Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-_D2_Rs0thru4_e500_clustering'
 SSEs_import = np.genfromtxt(clustering_name + '_SSEs.csv', delimiter=',').transpose()
 silh_import = np.genfromtxt(clustering_name + '_silhouette_scores.csv', delimiter=',').transpose()
@@ -46,7 +47,9 @@ plt.ylim([-0.0, 1])
 #plt.plot(ks, silh, '-', color = colours[1], linewidth = 1, alpha = 0.75, label = r'$silhouette\ score$')
 plt.plot(ks, SSEs, '-', color = colours[0], linewidth = 1, alpha = 0.75, label = r'$SSE$')
 plt.plot(ks, silh, '-', color = colours[1], linewidth = 1, alpha = 0.75, label = r'$silh.$')
+#plt.gca().yaxis.tick_right()
 plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True)) # looks like all integers get tick
+plt.gca().set_yticks([0,0.5])
 #plt.gca().xaxis.get_major_locator().set_params(integer=True) # looks like only some ticks but all are integer
 plt.legend(loc = 'upper right')
 plt.savefig(clustering_name + '_metrics.svg', dpi = 1000, bbox_inches='tight')

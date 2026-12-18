@@ -36,21 +36,22 @@ plt.rcParams['axes.linewidth'] = 0.25
 plt.rcParams['xtick.major.width'] = 0.25
 plt.rcParams['ytick.major.width'] = 0.25
 single_col_figsize=(3.41,2)
-single_col_figsize=(2.4,1.5) # for 3 side by side horizontal figure
+single_col_figsize_3=(2.4,1.5) # for 3 side by side horizontal figure
 single_col_tall_figsize=(3.41,4)
 single_col_square_figsize=(3.41,3.41)
 #colours = list(matplotlib.colormaps['Set1'].resampled(15)(range(15)))
 colours = colorcet.glasbey_dark[:15]
 inset_figsize=(1.5,1)
+inset_figsize=(1.4,0.8)
 
 
-testmode = not not True
+testmode = True
 
 # assuming same D for each og_file and same number of Rs for each combination
 og_sources = ["Wit-Fig4-5-0_1", "Wit-Fig4-6-0_025", "Wit-Fig4-6-0_1", "Wit-Fig4-6-0_2", "Wit-Fig4-7-0_1"]
 if testmode: og_sources = ["Wit-Fig4-6-0_025"]#, "Wit-Fig4-5-0_1"]
 Ds = [1,2,3]
-if testmode: Ds = [1]
+if testmode: Ds = [2]
 og_sources_Ds = [(og_source, D) for og_source in og_sources for D in Ds]
 human_labels = {"Wit-Fig4-5-0_1": '5\n0.1',
                 "Wit-Fig4-6-0_025": '6\n0.025',
@@ -64,7 +65,7 @@ ks = [4,4,5,
      4,4,4,
      4,5,5,
      ]
-if testmode or True: ks = [3 for x in og_sources_Ds]
+if testmode or True: ks = [4 for x in og_sources_Ds]
 # chosen ks CORRESPONDING TO each combination in order: first og_source with all its Ds etc.
 # !!! this currently has to be populated manually (user choice of k)
 
@@ -80,14 +81,14 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
     og_source, D, k = og_source_D_k
     
     # settings:
-    experiment_name = '261217-quicktest1'
+    experiment_name = '261027-2M-exp'
     noise_stdev = 0 # set None if not included in file name
-    Rs = [i for i in range(2)] # for D2
+    Rs = [i for i in range(5)] # for D2
     config_name = 'Lsyst-sx,sy,sz-Lvirt-sz,sy,sz-Cs2v-sx,sy,sz-Cv2v-sx,sy,sz-'
     if False: Rs_tag = ''.join([x + ',' for x in map(str, Rs)])[:-1] # lists all Rs - may crash if file name too long
     if len(Rs)>1: Rs_tag = str(Rs[0]) + 'thru' + str(Rs[-1]) 
     else: Rs_tag = str(Rs[0])
-    clustering_name = 'e1000'
+    clustering_name = 'e500'
     chosen_k = k # e1000: 0.1: 5, 0.05: 4/7, 0.01: 6 none good
     correlation_hierarchical_clustering_thresholds = [0.7, 0.5]
     
@@ -124,6 +125,7 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
         log_likelihoods_priors = pickle.load(filestream)
     posteriors = [x[0] + x[1] for x in log_likelihoods_priors]
     
+    # print('number of points: ' + str(len(points)))
     
     # note: files needed for import given a choice of k are:
     # lowest R best model pickle (for extracting process labels)
@@ -138,7 +140,7 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
     #%%
     clusters_popularity = [len(models_by_clusters[x]) for x in models_by_clusters]
     # will be used in weighting of dynamics as well!!!
-    if not True:
+    if True:
         # bar plot of clusters' popularity:
         plt.figure(figsize=inset_figsize)
         plt.bar(list(models_by_clusters.keys()), [x/sum(clusters_popularity) for x in clusters_popularity],
@@ -154,7 +156,6 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
                                        key = lambda i: clusters_popularity[i], reverse=True)
         # note: no need to now order clusters labels by this
         # ordering and ordered set equivalent here because cluster labels are a range(0, chosen_k)
-    
             
     
     #%%
@@ -581,8 +582,8 @@ def execute(og_source_D_k: tuple[str|int|int]) -> dict[tuple[list]]:
         #             + '_hist' + filename_label + '_adhoc.svg', dpi = 1000, bbox_inches='tight')
          
 
-    #%%
     return cumul_dynamics                         
+#%%
 
 if __name__ == '__main__' and True:
         
@@ -624,7 +625,7 @@ colours_datasets = {x: colours[i] for i, x in enumerate(human_labels)}
 if True:
     for plotting_D in plotting_Ds:
         for op in cumul_dynamics_sets[0].keys():
-            plt.figure(figsize=single_col_figsize)
+            plt.figure(figsize=single_col_figsize_3)
             plt.ylabel(ops_longlabels[op])
             plt.xlabel(r't ($\mu s$)')
             for i, og_source_D_k in enumerate(og_sources_Ds_ks): 
